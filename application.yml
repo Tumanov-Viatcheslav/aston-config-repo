@@ -1,0 +1,25 @@
+spring:
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, refresh, metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    root: INFO
+    org.astonhw: DEBUG
+    org.springframework.cloud: INFO
+    org.apache.kafka: WARN
+  file:
+    name: /app/logs/app.log
+    max-size: 50MB
+    max-history: 10
