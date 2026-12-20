@@ -13,10 +13,20 @@ spring:
               uri: lb://USER-SERVICE
               predicates:
                 - Path=/api/users/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: user-service-cb
+                    fallbackUri: forward:/fallback/users
             - id: notification-service-route
               uri: lb://NOTIFICATION-SERVICE
               predicates:
                 - Path=/api/notifications/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: notification-service-cb
+                    fallbackUri: forward:/fallback/notifications
             - id: user-service-swagger-ui
               uri: lb://USER-SERVICE
               predicates:
@@ -68,3 +78,31 @@ logging:
     com.netflix.discovery: INFO
     org.springframework.web: INFO
     org.apache.kafka: WARN
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      user-service-cb:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+
+      notification-service-cb:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+
+  timelimiter:
+    instances:
+      user-service-cb:
+        timeout-duration: 3s
+      notification-service-cb:
+        timeout-duration: 3s
