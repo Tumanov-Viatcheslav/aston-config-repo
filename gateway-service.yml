@@ -14,19 +14,13 @@ spring:
               predicates:
                 - Path=/api/users/**
               filters:
-                - name: CircuitBreaker
-                  args:
-                    name: user-service-cb
-                    fallbackUri: forward:/fallback/users
+                - CircuitBreaker=user-service-cb,forward:/fallback/users
             - id: notification-service-route
               uri: lb://NOTIFICATION-SERVICE
               predicates:
                 - Path=/api/notifications/**
               filters:
-                - name: CircuitBreaker
-                  args:
-                    name: notification-service-cb
-                    fallbackUri: forward:/fallback/notifications
+                - CircuitBreaker=notification-service-cb,forward:/fallback/notifications
             - id: user-service-swagger-ui
               uri: lb://USER-SERVICE
               predicates:
