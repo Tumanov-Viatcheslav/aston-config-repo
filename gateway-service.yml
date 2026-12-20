@@ -17,6 +17,26 @@ spring:
               uri: lb://NOTIFICATION-SERVICE
               predicates:
                 - Path=/api/notifications/**
+            - id: user-service-swagger-ui
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/user-service/swagger-ui/**
+            - id: notification-service-swagger-ui
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/notification-service/swagger-ui/**
+            - id: user-service-api-docs
+              uri: lb://USER-SERVICE
+              predicates:
+                - Path=/user-service/v3/api-docs
+              filters:
+                - RewritePath=/user-service/v3/api-docs, /v3/api-docs
+            - id: notification-service-api-docs
+              uri: lb://NOTIFICATION-SERVICE
+              predicates:
+                - Path=/notification-service/v3/api-docs
+              filters:
+                - RewritePath=/notification-service/v3/api-docs, /v3/api-docs
 
 eureka:
   instance:
@@ -26,3 +46,25 @@ eureka:
     fetch-registry: true
     service-url:
       defaultZone: ${EUREKA_URI:http://eureka-server:8761/eureka/}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: User Service
+        url: /user-service/v3/api-docs
+      - name: Notification Service
+        url: /notification-service/v3/api-docs
+  api-docs:
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    org.astonhw: DEBUG
+    org.springframework.cloud.gateway: INFO
+    org.springframework.cloud.gateway.handler.RoutePredicateHandlerMapping: INFO
+    org.springframework.cloud.netflix.eureka: INFO
+    com.netflix.discovery: INFO
+    org.springframework.web: INFO
+    org.apache.kafka: WARN
